@@ -1,12 +1,15 @@
 {
   "version": "1.0.0-beta.2",
-  "count": 81,
+  "count": 83,
+  "built_in_count": 81,
+  "astral_count": 2,
   "plugins": [
     {
       "id": "character-counter",
       "name": "CharacterCounter",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Shows a character counter above the chat input.",
       "icon": "textformat.123",
       "permissions": [
@@ -18,6 +21,7 @@
       "name": "ClearURLs",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Strips tracking parameters from links you send.",
       "icon": "link",
       "permissions": [
@@ -29,6 +33,7 @@
       "name": "AnonymiseFileNames",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Randomises uploaded file names before they send.",
       "icon": "eye.slash",
       "permissions": [
@@ -41,6 +46,7 @@
       "name": "NoReplyMention",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Reply pings are off by default.",
       "icon": "bell.slash",
       "permissions": [
@@ -52,6 +58,7 @@
       "name": "SilentMessageToggle",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Send silent messages with the @silent prefix.",
       "icon": "bell.badge.slash",
       "permissions": [
@@ -63,6 +70,7 @@
       "name": "TextReplace",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Replace text in your outgoing messages with your own rules.",
       "icon": "text.badge.checkmark",
       "permissions": [
@@ -74,6 +82,7 @@
       "name": "SendTimestamps",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Type {time} or {date} and Cordz swaps in a Discord timestamp.",
       "icon": "clock",
       "permissions": [
@@ -85,6 +94,7 @@
       "name": "PreviewMessage",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Preview your message before sending it.",
       "icon": "eye",
       "permissions": [
@@ -97,6 +107,7 @@
       "name": "Translate",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Translate messages without leaving Discord.",
       "icon": "character.bubble",
       "permissions": [
@@ -109,6 +120,7 @@
       "name": "MentionAvatars",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Shows avatars and role icons inside mentions.",
       "icon": "at.circle",
       "permissions": [
@@ -120,6 +132,7 @@
       "name": "TypingTweaks",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Avatars and role colours in the typing indicator.",
       "icon": "ellipsis.bubble",
       "permissions": [
@@ -131,6 +144,7 @@
       "name": "WhoReacted",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Renders the avatars of users who reacted to a message.",
       "icon": "heart.circle",
       "permissions": [
@@ -142,6 +156,7 @@
       "name": "BlurNSFW",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Blurs attachments in NSFW channels until tapped.",
       "icon": "eye.trianglebadge.exclamationmark",
       "permissions": [
@@ -153,6 +168,7 @@
       "name": "NoBlockedMessages",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Hides blocked and ignored messages completely.",
       "icon": "hand.raised.slash",
       "permissions": [
@@ -164,6 +180,7 @@
       "name": "NoPendingCount",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Hides friend and message request ping counts.",
       "icon": "bell.slash.fill",
       "permissions": [
@@ -175,6 +192,7 @@
       "name": "NoTypingAnimation",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Stops the typing dots animation.",
       "icon": "ellipsis",
       "permissions": [
@@ -186,6 +204,7 @@
       "name": "ForceOwnerCrown",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Owner crown next to usernames, even in large servers.",
       "icon": "crown",
       "permissions": [
@@ -197,6 +216,7 @@
       "name": "RoleColorEverywhere",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Top role colour in more places.",
       "icon": "paintbrush",
       "permissions": [
@@ -208,6 +228,7 @@
       "name": "ShowMeYourName",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Shows usernames next to nicknames.",
       "icon": "person.text.rectangle",
       "permissions": [
@@ -219,6 +240,7 @@
       "name": "IrcColors",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Unique username colours, like IRC clients.",
       "icon": "swatchpalette",
       "permissions": [
@@ -230,6 +252,7 @@
       "name": "ClientTheme",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Colour theme for the whole client, Cordz Pink included.",
       "icon": "paintpalette",
       "permissions": [
@@ -241,6 +264,7 @@
       "name": "LoadingQuotes",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Your own quotes on Discord's loading screen.",
       "icon": "quote.bubble",
       "permissions": [
@@ -252,6 +276,7 @@
       "name": "ReplyTimestamp",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Timestamp on replied-message previews.",
       "icon": "clock.arrow.circlepath",
       "permissions": [
@@ -263,6 +288,7 @@
       "name": "MessageLatency",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Marks messages that took a while to send.",
       "icon": "gauge.with.dots.needle.33percent",
       "permissions": [
@@ -274,6 +300,7 @@
       "name": "FavoriteEmojiFirst",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Favourite emoji first in autocomplete.",
       "icon": "star.circle",
       "permissions": [
@@ -285,6 +312,7 @@
       "name": "GifPaste",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Picking a GIF inserts its link instead of sending instantly.",
       "icon": "photo.on.rectangle",
       "permissions": [
@@ -296,6 +324,7 @@
       "name": "StickerPaste",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Picking a sticker inserts it instead of sending instantly.",
       "icon": "face.smiling",
       "permissions": [
@@ -307,6 +336,7 @@
       "name": "BetterGifPicker",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "GIF picker opens on your favourites.",
       "icon": "heart.rectangle",
       "permissions": [
@@ -318,6 +348,7 @@
       "name": "CopyEmojiMarkdown",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Copy emoji as formatted markdown text.",
       "icon": "doc.on.doc",
       "permissions": [
@@ -329,6 +360,7 @@
       "name": "ViewIcons",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "View avatars, banners and decorations full size.",
       "icon": "person.crop.circle",
       "permissions": [
@@ -340,6 +372,7 @@
       "name": "VoiceDownload",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Download voice messages to Files.",
       "icon": "arrow.down.circle",
       "permissions": [
@@ -351,6 +384,7 @@
       "name": "PictureInPicture",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Picture in picture for videos.",
       "icon": "pip.enter",
       "permissions": [
@@ -363,6 +397,7 @@
       "name": "CallTimer",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "A timer in voice calls.",
       "icon": "timer",
       "permissions": [
@@ -374,6 +409,7 @@
       "name": "MemberCount",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Online, total and in-voice counts for servers.",
       "icon": "person.3",
       "permissions": [
@@ -386,6 +422,7 @@
       "name": "ServerInfo",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "A proper server info page.",
       "icon": "info.circle",
       "permissions": [
@@ -398,6 +435,7 @@
       "name": "PermissionsViewer",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "View permissions and roles for users and channels.",
       "icon": "lock.shield",
       "permissions": [
@@ -410,6 +448,7 @@
       "name": "ShowTimeoutDuration",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Shows how long a timeout has left.",
       "icon": "hourglass",
       "permissions": [
@@ -421,6 +460,7 @@
       "name": "PlatformIndicators",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Desktop, mobile and web indicators on users.",
       "icon": "iphone.and.arrow.forward",
       "permissions": [
@@ -432,6 +472,7 @@
       "name": "UserVoiceShow",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Indicator when a user is in a voice channel.",
       "icon": "speaker.wave.2",
       "permissions": [
@@ -443,6 +484,7 @@
       "name": "TypingIndicator",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "See who is typing in a channel from the list.",
       "icon": "text.bubble",
       "permissions": [
@@ -455,6 +497,7 @@
       "name": "OnePingPerDM",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "One audio ping per DM burst, not per message.",
       "icon": "bell.badge",
       "permissions": [
@@ -466,6 +509,7 @@
       "name": "RelationshipNotifier",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Notifies you when a friend or server removes you.",
       "icon": "person.crop.circle.badge.minus",
       "permissions": [
@@ -478,6 +522,7 @@
       "name": "CustomCommands",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Local slash commands and tags you define.",
       "icon": "command",
       "permissions": [
@@ -490,6 +535,7 @@
       "name": "UserMessagesPronouns",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Pronouns next to names in chat.",
       "icon": "person.wave.2",
       "permissions": [
@@ -501,6 +547,7 @@
       "name": "ReviewDB",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Reviews on user profiles.",
       "icon": "star.bubble",
       "permissions": [
@@ -513,6 +560,7 @@
       "name": "Dearrow",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Calmer YouTube embed titles and thumbnails.",
       "icon": "play.rectangle",
       "permissions": [
@@ -525,6 +573,7 @@
       "name": "HideMedia",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Hide attachments and embeds on single messages.",
       "icon": "photo.slash",
       "permissions": [
@@ -536,6 +585,7 @@
       "name": "RevealAllSpoilers",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Reveal every spoiler in a message at once.",
       "icon": "eye.fill",
       "permissions": [
@@ -547,6 +597,7 @@
       "name": "UnsuppressEmbeds",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Bring back suppressed embeds.",
       "icon": "rectangle.on.rectangle",
       "permissions": [
@@ -558,6 +609,7 @@
       "name": "ValidUser",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Fixes mentions showing as unknown user.",
       "icon": "person.crop.circle.badge.checkmark",
       "permissions": [
@@ -569,6 +621,7 @@
       "name": "ValidReply",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Fixes reply previews that fail to load.",
       "icon": "arrowshape.turn.up.left.circle",
       "permissions": [
@@ -580,6 +633,7 @@
       "name": "JumpToTop",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Jump to the first message in a channel.",
       "icon": "arrow.up.to.line",
       "permissions": [
@@ -591,6 +645,7 @@
       "name": "PinDMs",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Pin private channels to the top of your DM list.",
       "icon": "pin",
       "permissions": [
@@ -603,6 +658,7 @@
       "name": "KeepCurrentChannel",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Returns to your channel after switching accounts.",
       "icon": "arrow.uturn.backward.circle",
       "permissions": [
@@ -615,6 +671,7 @@
       "name": "NewGuildSettings",
       "tier": 1,
       "status": "implemented",
+      "source": "cordz",
       "description": "Auto-mute and configure servers when you join.",
       "icon": "gearshape.2",
       "permissions": [
@@ -627,6 +684,7 @@
       "name": "MessageLogger",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Local-only log of deleted and edited messages. Gear opens the log.",
       "icon": "doc.text.magnifyingglass",
       "permissions": [
@@ -639,6 +697,7 @@
       "name": "SilentTyping",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Hide that you are typing. Account-risk note: client mods break Discord ToS.",
       "icon": "ellipsis.bubble.fill",
       "permissions": [
@@ -650,6 +709,7 @@
       "name": "CustomRPC",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Custom Rich Presence on your profile.",
       "icon": "gamecontroller",
       "permissions": [
@@ -661,6 +721,7 @@
       "name": "SpotifyControls",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Now Playing pill; tap to insert, presence while it plays.",
       "icon": "music.note",
       "permissions": [
@@ -673,6 +734,7 @@
       "name": "SpotifyShareCommands",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Send /track, /album or /artist to share Now Playing.",
       "icon": "music.note.list",
       "permissions": [
@@ -684,6 +746,7 @@
       "name": "MusicRichPresence",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Last.fm now-playing as your Discord presence.",
       "icon": "headphones",
       "permissions": [
@@ -696,6 +759,7 @@
       "name": "AddAttachments",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Long-press your own message to add a file to it.",
       "icon": "paperclip",
       "permissions": [
@@ -709,6 +773,7 @@
       "name": "ExpressionManager",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Long-press a custom emoji message to clone it to your server.",
       "icon": "face.smiling.inverse",
       "permissions": [
@@ -721,6 +786,7 @@
       "name": "BetterSearch",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Search operator bar: from:, in:, has:, before:, after:.",
       "icon": "magnifyingglass",
       "permissions": [
@@ -732,6 +798,7 @@
       "name": "ShowHiddenChannels",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Partial: lists channels Cordz knows about, hidden ones marked. Gear opens the list.",
       "icon": "eye.slash.circle",
       "permissions": [
@@ -744,6 +811,7 @@
       "name": "NoTrack",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Blocks Discord analytics, metrics and crash reporting requests.",
       "icon": "hand.raised",
       "permissions": [
@@ -755,6 +823,7 @@
       "name": "AlwaysTrust",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Skips the untrusted domain / suspicious file popup.",
       "icon": "checkmark.shield",
       "permissions": [
@@ -766,6 +835,7 @@
       "name": "DisableCallIdle",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Dismisses DM call idle/AFK prompts automatically.",
       "icon": "phone.connection",
       "permissions": [
@@ -777,6 +847,7 @@
       "name": "VolumeBooster",
       "tier": 2,
       "status": "coming",
+      "source": "cordz",
       "description": "Coming: iOS caps app volume at the system maximum, so Cordz cannot boost past it yet.",
       "icon": "speaker.wave.3",
       "permissions": [
@@ -788,6 +859,7 @@
       "name": "AlwaysAnimate",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Keeps animated avatars, decorations and GIFs animating.",
       "icon": "play.circle",
       "permissions": [
@@ -799,6 +871,7 @@
       "name": "EditUsers",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Rename how users appear in your client.",
       "icon": "person.crop.circle.badge.pencil",
       "permissions": [
@@ -810,6 +883,7 @@
       "name": "Decor",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Your Decor avatar decoration, rendered locally.",
       "icon": "sparkles",
       "permissions": [
@@ -822,6 +896,7 @@
       "name": "USRBG",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Your USRBG profile banner, rendered locally.",
       "icon": "photo.artframe",
       "permissions": [
@@ -834,6 +909,7 @@
       "name": "FakeProfileThemes",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Profile colours encoded in bios, rendered for Cordz users.",
       "icon": "paintpalette.fill",
       "permissions": [
@@ -845,6 +921,7 @@
       "name": "MoreQuickReactions",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Extra quick reactions bar over the composer.",
       "icon": "heart.circle.fill",
       "permissions": [
@@ -856,6 +933,7 @@
       "name": "MessageLinkEmbeds",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Preview card for linked Discord messages.",
       "icon": "link.circle",
       "permissions": [
@@ -868,6 +946,7 @@
       "name": "ImplicitRelationships",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Relationship data Cordz has cached. Gear opens it.",
       "icon": "person.2",
       "permissions": [
@@ -880,6 +959,7 @@
       "name": "MutualGroupDMs",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Group DMs Cordz knows about. Gear opens the list.",
       "icon": "person.3.fill",
       "permissions": [
@@ -892,6 +972,7 @@
       "name": "ShowConnections",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Connected-account data from cached relationships. Gear opens it.",
       "icon": "link.badge.plus",
       "permissions": [
@@ -904,6 +985,7 @@
       "name": "BetterFolders",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Server counts on folder labels in the rail.",
       "icon": "folder",
       "permissions": [
@@ -915,11 +997,31 @@
       "name": "ImageZoom",
       "tier": 2,
       "status": "implemented",
+      "source": "cordz",
       "description": "Long-press any image for a full-screen zoom viewer.",
       "icon": "magnifyingglass.circle",
       "permissions": [
         "ui.dialogs"
       ]
+    },
+    {
+      "id": "avatar-radius",
+      "name": "Avatar Radius",
+      "description": "Changes avatar corner radius",
+      "version": "0.0.1",
+      "source": "astral",
+      "status": "importable",
+      "compat": "partial"
+    },
+    {
+      "id": "fake-nitro",
+      "name": "Fake Nitro",
+      "description": "Sends emojis and stickers you can't use as links, shows other people's as real ones, and unlocks Nitro themes and app icons on this device.",
+      "version": "0.0.1",
+      "source": "astral",
+      "status": "blocked",
+      "compat": "blocked",
+      "reason": "blocked at import in Cordz (premium bypass / adblock)"
     }
   ]
 }

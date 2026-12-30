@@ -2,9 +2,9 @@
 
 # Cordz plugins
 
-Every Cordz mod, catalogued. 81 mods total: Tier 1 55, Tier 2 26; 80 implemented, 1 coming. Catalog version 1.0.0-beta.2, matching the tweak.
+81 built-in Cordz plugins, catalogued: Tier 1 55, Tier 2 26; 80 implemented, 1 coming. Catalog version 1.0.0-beta.2, matching the tweak. Plus 2 astral-source plugin folder(s) present in this directory (see Astral plugins below).
 
-Each folder is a catalog package (`manifest.toml` + `README.md`) generated from the canonical catalog in `tweak/Sources/CDData.m` by `scripts/generate-plugins.py`, so it cannot drift from the tweak. These mods are built into Cordz itself — toggle them in Cordz > Plugins, everything defaults OFF. There is no `main.lua` in these packages: the apply paths are native tweak code, and the astral compat shim's settings API is per-plugin storage, so a Lua shim toggling a built-in mod would be fake. Machine-readable index: [index.json](index.json).
+Each built-in folder is a catalog package (`manifest.toml` + `README.md`) generated from the canonical catalog in `tweak/Sources/CDData.m` by `scripts/generate-plugins.py`, so it cannot drift from the tweak. These mods are built into Cordz itself — toggle them in Cordz > Plugins, everything defaults OFF. The generated packages have no `main.lua`: the apply paths are native tweak code, and the astral compat shim's settings API is per-plugin storage, so a Lua shim toggling a built-in mod would be fake. Astral-source files added into a folder (for example `main.lua` and `i18n/`) are left exactly as added. Machine-readable index: [index.json](index.json).
 
 ## Tier 1
 
@@ -95,6 +95,11 @@ Each folder is a catalog package (`manifest.toml` + `README.md`) generated from 
 
 ## Astral plugins
 
-Cordz also runs third-party astral plugins through its clean-room compatibility layer. Their code is not copied into this repo (no fork, AGPL) — catalog and coverage only: [docs/astral-compat.md](../docs/astral-compat.md) inventories all 228 `astral.*` APIs across the 100-plugin corpus (176 implemented, 51 partial, 1 unsupported; 15 plugins expected to load, 83 partial, 2 blocked at import).
+Cordz also runs third-party astral plugins through its clean-room compatibility layer. Astral-source plugin folders present in this directory are credited to the astral project (https://github.com/astral-app/astral, AGPL-3.0); Cordz itself is clean-built and not a fork. Coverage: [docs/astral-compat.md](../docs/astral-compat.md) inventories all 228 `astral.*` APIs across the 100-plugin corpus (176 implemented, 51 partial, 1 unsupported; 15 plugins expected to load, 83 partial, 2 blocked at import).
+
+Astral-source folders currently in `plugins/`:
+
+- [Avatar Radius](avatar-radius/) — Changes avatar corner radius (importable, compat expectation: partial)
+- [Fake Nitro](fake-nitro/) — Sends emojis and stickers you can't use as links, shows other people's as real ones, and unlocks Nitro themes and app icons on this device. (blocked at import in Cordz (premium bypass / adblock), will not load)
 
 To import one: download the plugin `.zip` or folder, then in Discord open Cordz > Cordz > Import astral plugin, pick it in Files, review the declared permissions and network hosts on the permission sheet, and enable it. Unsupported API calls are named in Cordz > Diagnostics, never silent. Fake-nitro and adblock plugins are blocked at import, always.

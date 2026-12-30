@@ -6,13 +6,13 @@
 
 <b>A native client mod for Discord on iOS.</b>
 
-81 plugins, themes and astral plugin support, in a Settings menu that feels like Discord's own.
+81 built-in plugins, themes and astral plugin support, in a Settings menu that feels like Discord's own.
 
 <br />
 
 [![Stars](https://img.shields.io/github/stars/dmanase2030/Cordz?style=for-the-badge&labelColor=0c0c0c&color=ff6fb5)](https://github.com/dmanase2030/Cordz/stargazers)
 [![Version](https://img.shields.io/badge/version-1.0.0--beta.2-ff6fb5?style=for-the-badge&labelColor=0c0c0c)](CHANGELOG.md)
-[![Plugins](https://img.shields.io/badge/plugins-81-ff6fb5?style=for-the-badge&labelColor=0c0c0c)](plugins/README.md)
+[![Plugins](https://img.shields.io/badge/built--in_plugins-81-ff6fb5?style=for-the-badge&labelColor=0c0c0c)](plugins/README.md)
 [![Platform](https://img.shields.io/badge/platform-iOS-ff6fb5?style=for-the-badge&labelColor=0c0c0c)](#installation)
 
 [Plugins](plugins/README.md) · [Astral compatibility](docs/astral-compat.md) · [Changelog](CHANGELOG.md)
@@ -39,7 +39,7 @@ Everything defaults OFF. Appearance mods apply across Discord surfaces defensive
 
 | Feature | Description |
 | --- | --- |
-| Plugins | [81 mod cards](plugins/README.md) in Tier 1 and Tier 2 sections, with search, author, version chip, toggle, and a gear where a mod has settings or a viewer. Tier 1: 55/55 implemented. Tier 2: 25/26 implemented — VolumeBooster is honestly marked Coming because iOS caps app volume at the system maximum. No dead toggles; partial mods say so on their card. |
+| Plugins | [81 built-in mod cards](plugins/README.md) in Tier 1 and Tier 2 sections, with search, author, version chip, toggle, and a gear where a mod has settings or a viewer. Tier 1: 55/55 implemented. Tier 2: 25/26 implemented — VolumeBooster is honestly marked Coming because iOS caps app volume at the system maximum. No dead toggles; partial mods say so on their card. |
 | Astral plugin support | Import an astral plugin `.zip` or folder from Files and run it sandboxed on the Pluto runtime through Cordz's clean-room compatibility layer. See [docs/astral-compat.md](docs/astral-compat.md) for coverage. |
 | Native settings | A Cordz category in Discord's Settings: Cordz, Plugins, Design, Updates. |
 | Design | Themes / Icons / Emoji / Fonts chips. Six themes including **Cordz Pink** apply immediately with Apply / Applied; icon, emoji and font packs arrive in a later beta and say so in-menu. |

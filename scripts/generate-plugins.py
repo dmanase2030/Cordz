@@ -4,19 +4,28 @@ catalog in tweak/Sources/CDData.m, so the packages cannot drift from
 the tweak. Run after any catalog change; scripts/checks.py verifies
 the generated output matches the catalog.
 
-Each package is manifest.toml + README.md only. There is deliberately
-no main.lua: these mods are built into Cordz itself, and the astral
-compat shim's settings API is per-plugin storage, so a Lua shim
-toggling a built-in mod would be fake. See plugins/README.md.
+Each built-in package is manifest.toml + README.md only. There is
+deliberately no main.lua for built-ins: these mods are built into
+Cordz itself, and the astral compat shim's settings API is per-plugin
+storage, so a Lua shim toggling a built-in mod would be fake. See
+plugins/README.md.
 
-The three denied .js files that live in plugins/ (parallel commits,
-not wired into Cordz) are never touched by this script: it only
-writes catalog folders, plugins/index.json and plugins/README.md,
-and deletes nothing.
+Astral-source plugin folders added alongside the catalog (extra dirs
+with their own manifest.toml, and astral files such as main.lua /
+i18n/ inside catalog folders) are indexed with source "astral" but
+never written, modified or deleted by this script. The denied .js
+files in plugins/ are likewise never touched. This script only
+writes generated catalog manifests/READMEs, plugins/index.json and
+plugins/README.md, and deletes nothing.
 """
 import json
 import pathlib
 import re
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # very old Python; manifest fields fall back to regex
+    tomllib = None
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PLUGINS = ROOT / "plugins"
@@ -89,6 +98,75 @@ ENTRY = re.compile(
     r'@"author": @"(?P<author>[^"]+)",\s*\n\s*@"version": @"(?P<version>[^"]+)", '
     r'@"icon": @"(?P<icon>[^"]+)", @"gear": @"(?P<gear>[^"]*)"\}'
 )
+
+# Astral-source plugins blocked at import in the tweak (premium bypass /
+# adblock). Indexed as blocked; the import block itself lives in
+# tweak/Sources/CDAstral.m and is not touched here.
+BLOCKED_ASTRAL = {"fake-nitro", "youtube-adblock"}
+
+
+def parse_manifest(path):
+    """Best-effort manifest.toml fields; {} when unparseable."""
+    try:
+        text = path.read_text(errors="ignore")
+    except OSError:
+        return {}
+    if tomllib is not None:
+        try:
+            data = tomllib.loads(text)
+            return {k: data[k] for k in ("id", "name", "description", "version")
+                    if isinstance(data.get(k), str)}
+        except Exception:
+            return {}
+    out = {}
+    for key in ("id", "name", "description", "version"):
+        m = re.search(rf'^{key}\s*=\s*"([^"]*)"', text, re.M)
+        if m:
+            out[key] = m.group(1)
+    return out
+
+
+def compat_expectations():
+    """Per-plugin load/partial/blocked lists from docs/astral-compat.md."""
+    doc = ROOT / "docs" / "astral-compat.md"
+    out = {}
+    if not doc.exists():
+        return out
+    section = None
+    for line in doc.read_text(errors="ignore").splitlines():
+        if line.startswith("### "):
+            section = {"Expected to load": "load", "Partial": "partial",
+                       "Blocked": "blocked"}.get(line[4:].strip())
+        elif section and line.startswith("`"):
+            for pid in re.findall(r"`([a-z0-9-]+)`", line):
+                out[pid] = section
+    return out
+
+
+def astral_plugins(catalog_ids):
+    """Extra plugin dirs that are not Cordz catalog packages."""
+    compat = compat_expectations()
+    found = []
+    if not PLUGINS.is_dir():
+        return found
+    for folder in sorted(p for p in PLUGINS.iterdir() if p.is_dir()):
+        if folder.name in catalog_ids:
+            continue
+        fields = parse_manifest(folder / "manifest.toml")
+        blocked = folder.name in BLOCKED_ASTRAL
+        entry = {
+            "id": folder.name,
+            "name": fields.get("name", folder.name),
+            "description": fields.get("description", ""),
+            "version": fields.get("version", ""),
+            "source": "astral",
+            "status": "blocked" if blocked else "importable",
+            "compat": compat.get(folder.name, "unknown"),
+        }
+        if blocked:
+            entry["reason"] = "blocked at import in Cordz (premium bypass / adblock)"
+        found.append(entry)
+    return found
 
 
 def catalog():
@@ -168,26 +246,32 @@ Implementation: original Cordz code, no Vencord or astral code copied.
 """
 
 
-def index_readme(mods, version):
+def index_readme(mods, version, astral):
     lines = [
+        '<p align="center"><img src="../assets/logo.svg" alt="Cordz logo" width="96"></p>',
+        "",
         "# Cordz plugins",
         "",
-        f"Every Cordz mod, catalogued. {len(mods)} mods total: "
+        f"{len(mods)} built-in Cordz plugins, catalogued: "
         f"Tier 1 {sum(1 for m in mods if m['tier'] == 1)}, "
         f"Tier 2 {sum(1 for m in mods if m['tier'] == 2)}; "
         f"{sum(1 for m in mods if m['status'] == 'implemented')} implemented, "
         f"{sum(1 for m in mods if m['status'] == 'coming')} coming. "
-        f"Catalog version {version}, matching the tweak.",
+        f"Catalog version {version}, matching the tweak. "
+        f"Plus {len(astral)} astral-source plugin folder(s) present in "
+        "this directory (see Astral plugins below).",
         "",
-        "Each folder is a catalog package (`manifest.toml` + `README.md`) "
-        "generated from the canonical catalog in `tweak/Sources/CDData.m` "
-        "by `scripts/generate-plugins.py`, so it cannot drift from the "
-        "tweak. These mods are built into Cordz itself — toggle them in "
-        "Cordz > Plugins, everything defaults OFF. There is no `main.lua` "
-        "in these packages: the apply paths are native tweak code, and "
-        "the astral compat shim's settings API is per-plugin storage, so "
-        "a Lua shim toggling a built-in mod would be fake. Machine-"
-        "readable index: [index.json](index.json).",
+        "Each built-in folder is a catalog package (`manifest.toml` + "
+        "`README.md`) generated from the canonical catalog in "
+        "`tweak/Sources/CDData.m` by `scripts/generate-plugins.py`, so it "
+        "cannot drift from the tweak. These mods are built into Cordz "
+        "itself — toggle them in Cordz > Plugins, everything defaults "
+        "OFF. The generated packages have no `main.lua`: the apply paths "
+        "are native tweak code, and the astral compat shim's settings "
+        "API is per-plugin storage, so a Lua shim toggling a built-in "
+        "mod would be fake. Astral-source files added into a folder "
+        "(for example `main.lua` and `i18n/`) are left exactly as "
+        "added. Machine-readable index: [index.json](index.json).",
         "",
     ]
     for tier in (1, 2):
@@ -204,13 +288,31 @@ def index_readme(mods, version):
         "## Astral plugins",
         "",
         "Cordz also runs third-party astral plugins through its clean-room "
-        "compatibility layer. Their code is not copied into this repo "
-        "(no fork, AGPL) — catalog and coverage only: "
+        "compatibility layer. Astral-source plugin folders present in "
+        "this directory are credited to the astral project "
+        "(https://github.com/astral-app/astral, AGPL-3.0); Cordz itself "
+        "is clean-built and not a fork. Coverage: "
         "[docs/astral-compat.md](../docs/astral-compat.md) inventories all "
         "228 `astral.*` APIs across the 100-plugin corpus "
         "(176 implemented, 51 partial, 1 unsupported; 15 plugins expected "
         "to load, 83 partial, 2 blocked at import).",
         "",
+    ]
+    if astral:
+        lines += ["Astral-source folders currently in `plugins/`:", ""]
+        for entry in astral:
+            note = (
+                "blocked at import in Cordz (premium bypass / adblock), "
+                "will not load"
+                if entry["status"] == "blocked"
+                else f"importable, compat expectation: {entry['compat']}"
+            )
+            desc = f" — {entry['description']}" if entry["description"] else ""
+            lines.append(
+                f"- [{entry['name']}]({entry['id']}/){desc} ({note})"
+            )
+        lines.append("")
+    lines += [
         "To import one: download the plugin `.zip` or folder, then in "
         "Discord open Cordz > Cordz > Import astral plugin, pick it in "
         "Files, review the declared permissions and network hosts on the "
@@ -231,27 +333,43 @@ def main():
     for mod in mods:
         folder = PLUGINS / mod["id"]
         folder.mkdir(exist_ok=True)
-        (folder / "manifest.toml").write_text(manifest(mod, version))
-        (folder / "README.md").write_text(readme(mod, version))
+        # Never overwrite a manifest that is not ours (astral-source
+        # overlay added into a catalog folder, e.g. always-animate).
+        manifest_path = folder / "manifest.toml"
+        existing = manifest_path.read_text(errors="ignore") if manifest_path.exists() else ""
+        if not existing or "Generated by scripts/generate-plugins.py" in existing:
+            manifest_path.write_text(manifest(mod, version))
+        readme_path = folder / "README.md"
+        existing_readme = readme_path.read_text(errors="ignore") if readme_path.exists() else ""
+        if not existing_readme or "catalog package for a mod built into Cordz" in existing_readme:
+            readme_path.write_text(readme(mod, version))
+    astral = astral_plugins({m["id"] for m in mods})
+    entries = [
+        {
+            "id": m["id"],
+            "name": m["name"],
+            "tier": m["tier"],
+            "status": m["status"],
+            "source": "cordz",
+            "description": m["description"],
+            "icon": m["icon"],
+            "permissions": PERMISSIONS.get(m["id"], ["ui.patch"]),
+        }
+        for m in mods
+    ] + astral
     index = {
         "version": version,
-        "count": len(mods),
-        "plugins": [
-            {
-                "id": m["id"],
-                "name": m["name"],
-                "tier": m["tier"],
-                "status": m["status"],
-                "description": m["description"],
-                "icon": m["icon"],
-                "permissions": PERMISSIONS.get(m["id"], ["ui.patch"]),
-            }
-            for m in mods
-        ],
+        "count": len(entries),
+        "built_in_count": len(mods),
+        "astral_count": len(astral),
+        "plugins": entries,
     }
     (PLUGINS / "index.json").write_text(json.dumps(index, indent=2) + "\n")
-    (PLUGINS / "README.md").write_text(index_readme(mods, version))
-    print(f"generated {len(mods)} plugin packages at version {version}")
+    (PLUGINS / "README.md").write_text(index_readme(mods, version, astral))
+    print(
+        f"generated {len(mods)} built-in plugin packages + indexed "
+        f"{len(astral)} astral-source folder(s) at version {version}"
+    )
 
 
 if __name__ == "__main__":
