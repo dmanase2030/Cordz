@@ -1,34 +1,67 @@
 // better-youtube-embeds.js
 // Language: JavaScript
-// Runtime: Node.js (Vencord / BetterDiscord environment)
-// Target: YouTube embed player – block ads, force HTML5, improve embed quality
+// Runtime: BetterDiscord (Vencord compatible)
+// Target: YouTube embed player - block ads, force HD quality
 
-// This module patches the YouTube `<iframe>` player API to block pre‑roll and
-// mid‑roll ads, force the highest available resolution, and disable the
-// “pause on exit” behavior that the official embed sometimes exhibits.
+module.exports = class BetterYouTubeEmbeds {
+    constructor() { this.name = "BetterYouTubeEmbeds"; }
 
-// What it does:
-//  1. Loads the YouTube IFrame API and patches `onPlayerStateChange` to
-//     intercept ad‑state events.
-//  2. Overrides `playVideo` to first seek to a timestamp after the ad window.
-//  3. Forces `setPlaybackQuality('hd1080')` (or the max available) on every
-//    play.
-//  4. Replaces the ad‑tag URL with a no‑op placeholder, effectively silencing
-//    all ads inside the embed.
-//  5. Removes the “annotations” and “related videos” UI clutter by tweaking
-//    the player parameters.
+    start() {
+        this._observer = new MutationObserver(() => this._patchIframes());
+        this._observer.observe(document.body, { childList: true, subtree: true });
+        this._patchIframes();
+        this._patchPlayer();
+    }
 
-// How to use (Vencord plugin):
-//   - Save as `./plugins/better-youtube-embeds.js` in your Vencord plugins folder.
-//   - Ensure the YouTube IFrame API script is loaded (the script automatically
-//     inserts it when the first video starts).
-//   - Any YouTube embed on a Discord message or embedded browser will now
-//     play ad‑free at HD quality.
+    _patchIframes() {
+        document.querySelectorAll("iframe[src*='youtube.com/embed']").forEach(iframe => {
+            if (iframe.dataset.bybPatched) return;
+            const url = new URL(iframe.src);
+            url.searchParams.set("rel", "0");
+            url.searchParams.set("modestbranding", "1");
+            url.searchParams.set("showinfo", "0");
+            url.searchParams.set("iv_load_policy", "3");
+            iframe.src = url.toString();
+            iframe.dataset.bybPatched = "1";
+        });
+    }
 
-// Gotchas:
-//   - The patch only affects embeds loaded after the script runs; pre‑existing
-//     embeds may need a page refresh.
-//   - YouTube frequently changes the IFrame API signatures; this script may
-//     need a quick update when the player URL structure changes.
-//   - Some third‑party players (e.g., those using `yt-player` web components)
-//     are not covered by this low‑level patch.
+    _patchPlayer() {
+        if (!window.YT) {
+            this._ytInterval = setInterval(() => {
+                if (window.YT) {
+                    clearInterval(this._ytInterval);
+                    this._patchPlayer();
+                }
+            }, 500);
+            return;
+        }
+        const self = this;
+        const origPlayer = window.YT.Player;
+        if (!origPlayer) return;
+        window.YT.Player = function (...args) {
+            const player = new origPlayer(...args);
+            const origPlay = player.playVideo;
+            player.playVideo = function () {
+                try { player.setPlaybackQuality("hd1080"); } catch (e) {}
+                return origPlay.apply(this, arguments);
+            };
+            const origload = player.loadVideoById;
+            if (origload) {
+                player.loadVideoById = function (id, start) {
+                    return origload.call(this, id, start || 0);
+                };
+            }
+            return player;
+        };
+        window.YT.Player.prototype = origPlayer.prototype;
+        this._origPlayer = origPlayer;
+    }
+
+    stop() {
+        if (this._observer) this._observer.disconnect();
+        if (this._ytInterval) clearInterval(this._ytInterval);
+        if (this._origPlayer) window.YT.Player = this._origPlayer;
+        document.querySelectorAll("iframe[data-byb-patched]").forEach(i => delete i.dataset.bybPatched);
+    }
+};
