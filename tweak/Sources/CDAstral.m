@@ -135,7 +135,8 @@ static BOOL CDExtractZip(NSData *data, NSString *destDir,
   }
   // Find the End Of Central Directory record.
   NSInteger eocd = -1;
-  for (NSInteger i = (NSInteger)length - 22; i >= 0 && i > (NSInteger)length - 66000; i--) {
+  for (NSInteger i = (NSInteger)length - 22;
+       i >= 0 && i > (NSInteger)length - 66000; i--) {
     if (CDRead32(bytes + i) == 0x06054b50) { eocd = i; break; }
   }
   if (eocd < 0) {
@@ -260,18 +261,6 @@ static NSString *CDFindManifest(NSString *dir) {
   return root;
 }
 
-+ (BOOL)isBlockedPluginID:(NSString *)pluginID name:(NSString *)name {
-  // Premium-bypass and ad-blocking plugins never run in Cordz, imported or
-  // otherwise. This is a blocklist, not a feature.
-  NSString *haystack = [[NSString stringWithFormat:@"%@ %@",
-      pluginID ?: @"", name ?: @""] lowercaseString];
-  for (NSString *blocked in @[ @"fake-nitro", @"fakenitro", @"fake_nitro",
-                               @"adblock", @"ad-block", @"youtube-adblock",
-                               @"spotifycrack", @"premium-spoof" ]) // blocked, never features
-    if ([haystack containsString:blocked]) return YES;
-  return NO;
-}
-
 - (void)importFromURL:(NSURL *)url
            completion:(void (^)(CDAstralPlugin *, NSString *))completion {
   dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
@@ -319,13 +308,6 @@ static NSString *CDFindManifest(NSString *dir) {
                                                    encoding:NSUTF8StringEncoding
                                                       error:nil];
         plugin = CDParseManifest(text ?: @"", &errorMessage);
-      }
-      if (plugin && [CDAstral isBlockedPluginID:plugin.pluginID
-                                           name:plugin.name]) {
-        errorMessage = [NSString stringWithFormat:
-            @"%@ is blocked in Cordz: premium-bypass and ad-blocking "
-            @"plugins do not run here.", plugin.name];
-        plugin = nil;
       }
       if (plugin) {
         NSString *pluginDir = manifestPath.stringByDeletingLastPathComponent;
