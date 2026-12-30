@@ -1,0 +1,42 @@
+#import <UIKit/UIKit.h>
+
+NS_ASSUME_NONNULL_BEGIN
+
+// One version, everywhere. Bump this, version.txt and CHANGELOG.md together,
+// and add the new version's entry to +changelog — the What's New sheet then
+// shows itself on first load of that version (standing rule).
+extern NSString *const CDVersion;
+
+@interface CDSettings : NSObject
++ (instancetype)shared;
+
+// Version-keyed What's New highlights: version -> [{icon,title,description}]
++ (NSDictionary<NSString *, NSArray<NSDictionary *> *> *)changelog;
++ (NSString *)versionLabel; // "1.0.0 beta 1"
+
+// Mod toggles persist as cordz.mod.<id>; design choices as cordz.design.*.
+- (BOOL)modEnabled:(NSString *)modID;
+- (void)setModEnabled:(BOOL)value forID:(NSString *)modID;
+- (NSString *)stringForKey:(NSString *)key;
+- (void)setString:(NSString *)value forKey:(NSString *)key;
+- (BOOL)boolForKey:(NSString *)key;
+- (void)setBool:(BOOL)value forKey:(NSString *)key;
+
+// Theme: Cordz Pink is the default accent from the approved mockup.
+@property (nonatomic, copy) NSString *themeName;
+- (UIColor *)accentColor;
+- (UIColor *)backgroundColor;
+- (UIColor *)cardColor;
++ (UIColor *)colorFromHex:(NSString *)hex;
++ (NSArray<NSArray<NSString *> *> *)themes; // [name, accentHex, bgHex]
+
+// Diagnostics counters (cordz.diag.*), screenshot-able, local only.
+- (void)bumpCounter:(NSString *)name;
+- (NSDictionary<NSString *, NSNumber *> *)counters;
+- (void)resetCounters;
+
++ (void)cdOpenMenu;
+- (void)resetAll;
+@end
+
+NS_ASSUME_NONNULL_END

@@ -1,0 +1,8 @@
+out/
+ipa/
+*.ipa
+tweak/packages/
+tweak/.theos/
+tweak/vendor/
+theos/
+.DS_Store

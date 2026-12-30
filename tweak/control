@@ -1,0 +1,8 @@
+Package: com.dieu.cordz
+Name: Cordz
+Architecture: iphoneos-arm64
+Description: Make Discord yours. A clean-built mod menu with plugin cards, themes, and astral plugin support.
+Maintainer: Dieu
+Author: Dieu
+Section: Tweaks
+Depends: firmware (>= 15.0)

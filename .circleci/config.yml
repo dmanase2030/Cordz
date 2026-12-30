@@ -1,0 +1,148 @@
+# Cordz CI, modelled on Tokify/Flytify's CircleCI setup.
+#
+# Two workflows:
+#   main  every push: Linux static checks (scripts/checks.py + shell syntax).
+#   ipa   when triggered with the ipa_url pipeline parameter: checks, then
+#         build-ipa on a Mac (Theos + decrypted Discord IPA -> injected
+#         cordz-<version>.ipa in the job's Artifacts, as cordz-ipa/).
+#         Mac jobs use CircleCI credits.
+#
+# To build an IPA: CircleCI > Cordz > Trigger Pipeline > branch main >
+# add parameter ipa_url (string) = direct link to your decrypted Discord
+# IPA. Optional bundle_id parameter bakes in your certificate's App ID.
+# Always a fresh Trigger Pipeline, never Rerun. The link is never echoed.
+version: 2.1
+
+parameters:
+  ipa_url:
+    type: string
+    default: ""
+  bundle_id:
+    type: string
+    default: ""
+  # Aliases accepted so triggering with these spellings does not error;
+  # ipa_url is the name to use.
+  IPA_URL:
+    type: string
+    default: ""
+  Ipa_url:
+    type: string
+    default: ""
+
+functions:
+  setup-python: github.com/circleci-functions/setup-python@v0.5.0
+
+jobs:
+  checks:
+    docker:
+      - image: cimg/base:current
+    resource_class: medium.gen2
+    steps:
+      - checkout
+      - setup-python:
+          with:
+            python-version: "3.13"
+      - run:
+          name: Shell script syntax
+          command: |
+            for f in scripts/*.sh; do
+              echo "bash -n $f"
+              bash -n "$f"
+            done
+      - run:
+          name: Static checks
+          command: python3 scripts/checks.py
+
+  build-ipa:
+    macos:
+      xcode: "27.3"
+    resource_class: m4pro.medium
+    environment:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+    steps:
+      - checkout
+      - run:
+          name: Check ipa_url is set
+          command: |
+            set +x
+            IPA_URL="${IPA_URL:-$IPA_URL_ALIAS}"
+            IPA_URL="${IPA_URL:-$IPA_URL_ALIAS2}"
+            [ -n "$IPA_URL" ] || { echo "ipa_url is empty" >&2; exit 1; }
+          environment:
+            IPA_URL: << pipeline.parameters.ipa_url >>
+            IPA_URL_ALIAS: << pipeline.parameters.IPA_URL >>
+            IPA_URL_ALIAS2: << pipeline.parameters.Ipa_url >>
+      - run:
+          name: Theos checkout
+          command: |
+            git clone --depth 1 --recursive --shallow-submodules https://github.com/theos/theos.git theos
+            echo 'export THEOS="$HOME/project/theos"' >> "$BASH_ENV"
+      - run:
+          name: Install tools
+          command: |
+            brew install make dpkg ldid
+            python3 -m pip install --break-system-packages git+https://github.com/asdfzxcvbn/pyzule-rw.git
+            USER_BIN="$(python3 -m site --user-base)/bin"
+            printf 'export PATH="%s:$PATH"\n' "$USER_BIN" >> "$BASH_ENV"
+      - run:
+          name: Download IPA
+          command: |
+            set +x
+            IPA_URL="${IPA_URL:-$IPA_URL_ALIAS}"
+            IPA_URL="${IPA_URL:-$IPA_URL_ALIAS2}"
+            chmod +x scripts/fetch-ipa.sh
+            ./scripts/fetch-ipa.sh "$IPA_URL" ipa/discord.ipa
+          environment:
+            IPA_URL: << pipeline.parameters.ipa_url >>
+            IPA_URL_ALIAS: << pipeline.parameters.IPA_URL >>
+            IPA_URL_ALIAS2: << pipeline.parameters.Ipa_url >>
+      - run:
+          name: Make scripts executable
+          command: chmod +x scripts/*.sh 2>/dev/null || true
+      - run:
+          name: Fetch Pluto runtime source
+          command: ./scripts/fetch-pluto.sh
+      - run:
+          name: gmake release
+          command: |
+            case "${BUNDLE_ID:-}" in
+              "") ;;
+              *[!A-Za-z0-9.-]*) echo "bundle_id is not a bundle id" >&2; exit 1 ;;
+              *) echo "Building with bundle id $BUNDLE_ID"; export BUNDLE_ID ;;
+            esac
+            GO_EASY_ON_ME=1 gmake release
+          environment:
+            BUNDLE_ID: << pipeline.parameters.bundle_id >>
+      - run:
+          name: Collect IPA
+          command: |
+            ls out/*.ipa
+            mkdir -p artifacts
+            cp out/*.ipa artifacts/
+      - store_artifacts:
+          path: artifacts
+          destination: cordz-ipa
+
+workflows:
+  main:
+    when:
+      and:
+        - equal: ["", << pipeline.parameters.ipa_url >>]
+        - equal: ["", << pipeline.parameters.IPA_URL >>]
+        - equal: ["", << pipeline.parameters.Ipa_url >>]
+    jobs:
+      - checks
+  ipa:
+    when:
+      or:
+        - not:
+            equal: ["", << pipeline.parameters.ipa_url >>]
+        - not:
+            equal: ["", << pipeline.parameters.IPA_URL >>]
+        - not:
+            equal: ["", << pipeline.parameters.Ipa_url >>]
+    jobs:
+      - checks
+      - build-ipa:
+          requires: [checks]
