@@ -40,6 +40,11 @@ Current version: **1.0.0-beta.2** (static-checked only — see
   Unsupported/partial API calls are named in Diagnostics, never silent.
   There is no store/marketplace screen, by design.
 
+Every mod is also catalogued as a package in [plugins/](plugins/) —
+one folder per mod with `manifest.toml` + `README.md`, generated from
+the tweak catalog by `scripts/generate-plugins.py`, plus a machine-
+readable [plugins/index.json](plugins/index.json).
+
 Everything defaults OFF. Appearance mods apply across Discord surfaces
 defensively and restore originals when toggled off. Hook groups are
 isolated with Diagnostics counters; safe mode arms in the constructor.
