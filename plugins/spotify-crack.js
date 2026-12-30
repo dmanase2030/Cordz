@@ -1,30 +1,49 @@
 // spotify-crack.js
 // Language: JavaScript
-// Runtime: Node.js (Vencord / BetterDiscord environment)
-// Target: Spotify Web Playback SDK – free listen‑along, disable auto‑pause
+// Runtime: BetterDiscord (Vencord compatible)
+// Target: Spotify Web Playback SDK - disable auto-pause, spoof premium
 
-// This module hooks the Spotify Web Playback SDK to remove the automatic
-// pause that kicks in when the user switches tabs or when the session appears
-// idle. It also forces the player to stay in "premium" mode so free‑tier
-// restrictions (audio ads, limited skips) are ignored for the duration of
-// the session.
+module.exports = class SpotifyCrack {
+    constructor() { this.name = "SpotifyCrack"; }
 
-// What it does:
-//  1. Overrides `SPWebPlaybackController.pause` to become a no‑op.
-//  2. Overrides `setTimeout`‑based idle checks that trigger pause.
-//  3. Spoofs the `isPremium` flag the web player reads from the API.
-//  4. Suppresses audio ad injection by replacing the ad‑fetch endpoint with a
-//     no‑op placeholder.
+    start() {
+        if (typeof window === "undefined") return;
 
-// How to use (Vencord plugin):
-//   - Save as `./plugins/spotify-crack.js` in your Vencord plugins folder.
-//   - Ensure the Spotify Web Playback SDK is loaded (usually when a track
-//     starts playing).
-//   - The player will remain unpaused and ad‑free while the script is active.
+        this._origPause = window.SPWebPlaybackController?.prototype?.pause;
+        if (this._origPause) {
+            window.SPWebPlaybackController.prototype.pause = function () { return; };
+        }
 
-// Gotchas:
-//   - The override only works for the Web Playback SDK; the desktop client
-//     uses a different bridge and is not affected.
-//   - Spotify may roll back the SDK API; keep the script updated.
-//   - Audio ads may still appear if the client fetches them from a different
-//     source not hooked by this patch.
+        this._origSetTimeout = window.setTimeout;
+        const self = this;
+        window.setTimeout = function (fn, delay, ...args) {
+            if (typeof fn === "function" && fn.toString().includes("pause")) {
+                return undefined;
+            }
+            return self._origSetTimeout.call(window, fn, delay, ...args);
+        };
+
+        this._origFetch = window.fetch;
+        window.fetch = async function (input, init) {
+            const url = typeof input === "string" ? input : input?.url || "";
+            if (url.includes("/ads/") || url.includes("/ad/")) {
+                return new Response(JSON.stringify({ ads: [] }), { status: 200, headers: { "Content-Type": "application/json" } });
+            }
+            return self._origFetch.apply(this, arguments);
+        };
+
+        const proto = window.SPWebPlaybackController?.prototype;
+        if (proto) {
+            this._origIsPremium = proto.isPremium;
+            proto.isPremium = function () { return true; };
+        }
+    }
+
+    stop() {
+        const proto = window.SPWebPlaybackController?.prototype;
+        if (this._origPause && proto) proto.pause = this._origPause;
+        if (this._origSetTimeout) window.setTimeout = this._origSetTimeout;
+        if (this._origFetch) window.fetch = this._origFetch;
+        if (this._origIsPremium && proto) proto.isPremium = this._origIsPremium;
+    }
+};
