@@ -8,15 +8,18 @@ rows, exactly like the approved mockup. Shake your phone anywhere in
 Discord to open it; when a Settings-like surface is on screen Cordz also
 pins a Cordz pill over it.
 
-Current version: **1.0.0-beta.1** (first beta, static-checked only — see
+Current version: **1.0.0-beta.2** (static-checked only — see
 "Honest status" below).
 
-## What is in beta 1
+## What is in beta 2
 
-- **Plugins**: 55 Tier 1 mod cards (search, author, version chip, toggle,
-  gear where a mod has settings). 13 have a real defensive apply path in
-  beta 1; the other 42 are honestly marked **Coming in a later beta** with
-  the toggle disabled. No dead toggles pretending to work.
+- **Plugins**: 81 mod cards in Tier 1 and Tier 2 sections (search, author,
+  version chip, toggle, gear where a mod has settings or a viewer).
+  **Tier 1: 55/55 implemented. Tier 2: 25/26 implemented** — VolumeBooster
+  is honestly marked **Coming** because iOS caps app volume at the system
+  maximum. No dead toggles pretending to work; partial mods say so on
+  their card (e.g. ShowHiddenChannels lists known channels, hidden ones
+  marked).
 - **Design**: Themes / Icons / Emoji / Fonts chips. Six themes including
   **Cordz Pink** apply immediately with Apply / Applied; icon, emoji and
   font packs arrive in a later beta and say so in-menu.
@@ -25,42 +28,21 @@ Current version: **1.0.0-beta.1** (first beta, static-checked only — see
 - **Cordz**: safe mode status + force toggle, Diagnostics with counters
   and Copy diagnostics, astral plugin import, About and credits, reset.
 - **Astral plugin support**: import an astral plugin `.zip` or folder from
-  Files. Cordz parses `manifest.toml`, shows the declared permissions and
+  Files. Cordz parses `manifest.toml`, shows declared permissions and
   network hosts before enabling, runs the plugin sandboxed on Pluto
   0.14.0 (MIT, fetched pinned + checksummed in CI, never vendored), and
-  implements the common `astral.*` APIs itself: `settings`, `ui.toast`,
-  `ui.dialog`, `ui.message_action`, `time.after/every`, `json`, `storage`,
-  `log`, `net.fetch` (manifest hosts only), plus `discord.me/fetch` and
-  gateway events recorded as unsupported in Diagnostics until Cordz has an
-  account path. Unsupported API calls are named in Diagnostics, never
-  silent. There is no store/marketplace screen, by design.
+  implements the `astral.*` surface in original code. Coverage matrix:
+  [docs/astral-compat.md](docs/astral-compat.md) — 228 APIs inventoried
+  across the 100-plugin corpus, 176 implemented, 51 partial with named
+  limits, 1 unsupported (`web.inject`); 15 plugins expected to load, 83
+  partial, 2 blocked at import. Discord API calls clone Discord's own
+  in-memory request template — tokens are never read, stored, or logged.
+  Unsupported/partial API calls are named in Diagnostics, never silent.
+  There is no store/marketplace screen, by design.
 
-### Tier 1 mods working in beta 1 (13)
-
-CharacterCounter, ClearURLs, AnonymiseFileNames, NoReplyMention,
-SilentMessageToggle, TextReplace, SendTimestamps, NoPendingCount,
-NoTypingAnimation, ClientTheme, LoadingQuotes, PictureInPicture,
-CustomCommands.
-
-Outgoing-message mods hook Discord API message sends defensively and
-no-op when the surface is absent. Everything defaults OFF.
-
-### Coming in a later beta (42)
-
-PreviewMessage, Translate, MentionAvatars, TypingTweaks, WhoReacted,
-BlurNSFW, NoBlockedMessages, ForceOwnerCrown, RoleColorEverywhere,
-ShowMeYourName, IrcColors, ReplyTimestamp, MessageLatency,
-FavoriteEmojiFirst, GifPaste, StickerPaste, BetterGifPicker,
-CopyEmojiMarkdown, ViewIcons, VoiceDownload, CallTimer, MemberCount,
-ServerInfo, PermissionsViewer, ShowTimeoutDuration, PlatformIndicators,
-UserVoiceShow, TypingIndicator, OnePingPerDM, RelationshipNotifier,
-UserMessagesPronouns, ReviewDB, Dearrow, HideMedia, RevealAllSpoilers,
-UnsuppressEmbeds, ValidUser, ValidReply, JumpToTop, PinDMs,
-KeepCurrentChannel, NewGuildSettings.
-
-These need Discord UI-node or gateway hooks Cordz does not have yet.
-Tier 2 ideas (MessageLogger, CustomRPC, SpotifyControls, NoTrack, ...)
-come after Tier 1 proves stable on device.
+Everything defaults OFF. Appearance mods apply across Discord surfaces
+defensively and restore originals when toggled off. Hook groups are
+isolated with Diagnostics counters; safe mode arms in the constructor.
 
 ## What Cordz will never do
 
@@ -76,7 +58,7 @@ plugin format, implemented originally, with credit here.
    trigger, not Rerun).
 2. Add parameter `ipa_url` = direct link to your decrypted Discord IPA.
    Optional `bundle_id` bakes in your certificate's App ID.
-3. Download `cordz-1.0.0-beta.1.ipa` from the `build-ipa` job's Artifacts
+3. Download `cordz-1.0.0-beta.2.ipa` from the `build-ipa` job's Artifacts
    (`cordz-ipa/`), sign with ESign, install over Discord.
 4. Open Discord: What's New should show, shake opens Cordz. Screenshot
    the menu and Cordz > Diagnostics and send both back.
@@ -90,7 +72,7 @@ unavailable.
 
 ## Honest status
 
-Beta 1 is **static-checked only**: balanced delimiters, no-emoji scan,
+Beta 2 is **static-checked only**: balanced delimiters, no-emoji scan,
 banned-feature scan, settings-key audit, version consistency, shell and
 YAML validity. It has not been compiled or run on a device yet. The first
 CircleCI build and Dieu's ESign install + screenshot are the real proof.

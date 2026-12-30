@@ -1,6 +1,6 @@
 #import "CDSettings.h"
 
-NSString *const CDVersion = @"1.0.0-beta.1";
+NSString *const CDVersion = @"1.0.0-beta.2";
 
 @implementation CDSettings
 
@@ -13,6 +13,17 @@ NSString *const CDVersion = @"1.0.0-beta.1";
 
 + (NSDictionary<NSString *, NSArray<NSDictionary *> *> *)changelog {
   return @{
+    @"1.0.0-beta.2" : @[
+      @{@"icon" : @"switch.2",
+        @"title" : @"All Tier 1 mods",
+        @"description" : @"All 55 Tier 1 mods now have real apply paths, plus 25 new Tier 2 mods: MessageLogger, SilentTyping, CustomRPC, SpotifyControls, NoTrack, ImageZoom and more. VolumeBooster stays marked Coming: iOS caps app volume."},
+      @{@"icon" : @"shippingbox.fill",
+        @"title" : @"Astral plugins, wider support",
+        @"description" : @"The astral.* shim now covers settings, i18n, Discord data, gateway events, commands, files, secrets, cache and more. Partial APIs are named in Diagnostics, never silent."},
+      @{@"icon" : @"shield.fill",
+        @"title" : @"Staged and safe",
+        @"description" : @"Every mod still defaults OFF, safe mode still arms first, and hook groups stay isolated with Diagnostics counters."},
+    ],
     @"1.0.0-beta.1" : @[
       @{@"icon" : @"puzzlepiece.extension.fill",
         @"title" : @"Cordz is here",

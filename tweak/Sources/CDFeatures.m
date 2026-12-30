@@ -1,5 +1,7 @@
 #import "CDFeatures.h"
 #import "CDData.h"
+#import "CDMods.h"
+#import <AVFoundation/AVFoundation.h>
 #import "CDSettings.h"
 #import <AVKit/AVKit.h>
 #import <objc/runtime.h>
@@ -193,6 +195,7 @@ static NSString *CDTransformOutgoing(NSString *content) {
       [CDSettings.shared bumpCounter:@"silent-message-toggle.fired"];
     }
   }
+  result = CDModsTransformOutgoing(result, nil);
   return result;
 }
 
@@ -259,6 +262,7 @@ static NSData *CDAnonymiseMultipart(NSData *body) {
 }
 
 static NSURLRequest *CDRewriteRequest(NSURLRequest *request) {
+  request = CDModsRewriteRequest(request);
   NSString *url = request.URL.absoluteString ?: @"";
   BOOL isDiscordAPI = [url containsString:@"discord.com/api"] ||
                       [url containsString:@"discordapp.com/api"];
@@ -305,13 +309,112 @@ static BOOL CDSwizzle(Class cls, SEL original, SEL replacement) {
 @interface NSURLSession (Cordz)
 - (NSURLSessionDataTask *)cd_dataTaskWithRequest:(NSURLRequest *)request
                                completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))handler;
+- (NSURLSessionDataTask *)cd_dataTaskWithURL:(NSURL *)url
+                           completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))handler;
+- (NSURLSessionUploadTask *)cd_uploadTaskWithRequest:(NSURLRequest *)request
+                                            fromData:(NSData *)bodyData
+                                   completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))handler;
+- (NSURLSessionWebSocketTask *)cd_webSocketTaskWithURL:(NSURL *)url;
+- (NSURLSessionWebSocketTask *)cd_webSocketTaskWithRequest:(NSURLRequest *)request;
 @end
+
+static void (^CDWrapCompletion(NSURLRequest *request,
+    void (^handler)(NSData *, NSURLResponse *, NSError *)))(NSData *, NSURLResponse *, NSError *) {
+  NSTimeInterval startedAt = NSDate.date.timeIntervalSince1970;
+  return ^(NSData *data, NSURLResponse *response, NSError *error) {
+    if (!CDSafeMode) {
+      @try { CDModsObserveResponse(request, data, response, error, startedAt); }
+      @catch (NSException *e) { CDLog(e.reason ?: @"observe failed"); }
+    }
+    if (handler) handler(data, response, error);
+  };
+}
 
 @implementation NSURLSession (Cordz)
 - (NSURLSessionDataTask *)cd_dataTaskWithRequest:(NSURLRequest *)request
                                completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))handler {
   NSURLRequest *next = CDSafeMode ? request : CDRewriteRequest(request);
-  return [self cd_dataTaskWithRequest:next completionHandler:handler];
+  return [self cd_dataTaskWithRequest:next
+                    completionHandler:CDWrapCompletion(next, handler)];
+}
+- (NSURLSessionDataTask *)cd_dataTaskWithURL:(NSURL *)url
+                           completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))handler {
+  NSURLRequest *request = [NSURLRequest requestWithURL:url];
+  NSURLRequest *next = CDSafeMode ? request : CDRewriteRequest(request);
+  if ([next.URL isEqual:url])
+    return [self cd_dataTaskWithURL:url
+                  completionHandler:CDWrapCompletion(next, handler)];
+  return [self cd_dataTaskWithRequest:next
+                    completionHandler:CDWrapCompletion(next, handler)];
+}
+- (NSURLSessionUploadTask *)cd_uploadTaskWithRequest:(NSURLRequest *)request
+                                            fromData:(NSData *)bodyData
+                                   completionHandler:(void (^)(NSData *, NSURLResponse *, NSError *))handler {
+  NSURLRequest *next = CDSafeMode ? request : CDRewriteRequest(request);
+  NSData *nextBody = bodyData;
+  if (!CDSafeMode && [CDSettings.shared modEnabled:@"anonymise-file-names"])
+    nextBody = CDAnonymiseMultipart(bodyData);
+  return [self cd_uploadTaskWithRequest:next fromData:nextBody
+                      completionHandler:CDWrapCompletion(next, handler)];
+}
+- (NSURLSessionWebSocketTask *)cd_webSocketTaskWithURL:(NSURL *)url {
+  NSURLSessionWebSocketTask *task = [self cd_webSocketTaskWithURL:url];
+  if ([url.host containsString:@"discord"]) CDModsCaptureGatewayTask(task);
+  return task;
+}
+- (NSURLSessionWebSocketTask *)cd_webSocketTaskWithRequest:(NSURLRequest *)request {
+  NSURLSessionWebSocketTask *task = [self cd_webSocketTaskWithRequest:request];
+  if ([request.URL.host containsString:@"discord"])
+    CDModsCaptureGatewayTask(task);
+  return task;
+}
+@end
+
+@interface NSURLSessionWebSocketTask (Cordz)
+- (void)cd_sendMessage:(NSURLSessionWebSocketMessage *)message
+     completionHandler:(void (^)(NSError *))handler;
+- (void)cd_receiveMessageWithCompletionHandler:
+    (void (^)(NSURLSessionWebSocketMessage *, NSError *))handler;
+@end
+
+@implementation NSURLSessionWebSocketTask (Cordz)
+- (void)cd_sendMessage:(NSURLSessionWebSocketMessage *)message
+     completionHandler:(void (^)(NSError *))handler {
+  if (!CDSafeMode && message.string &&
+      !CDModsObserveGatewaySend(message.string)) {
+    if (handler) handler(nil);
+    return;
+  }
+  [self cd_sendMessage:message completionHandler:handler];
+}
+- (void)cd_receiveMessageWithCompletionHandler:
+    (void (^)(NSURLSessionWebSocketMessage *, NSError *))handler {
+  [self cd_receiveMessageWithCompletionHandler:
+      ^(NSURLSessionWebSocketMessage *message, NSError *error) {
+    if (!CDSafeMode && message.string)
+      CDModsObserveGatewayReceive(message.string);
+    if (handler) handler(message, error);
+  }];
+}
+@end
+
+@interface AVAudioPlayer (Cordz)
+- (BOOL)cd_play;
+@end
+
+@implementation AVAudioPlayer (Cordz)
+- (BOOL)cd_play {
+  // OnePingPerDM: short notification sounds at most once per burst window.
+  if (!CDSafeMode && [CDSettings.shared modEnabled:@"one-ping-per-dm"] &&
+      self.duration > 0 && self.duration < 3.0) {
+    static NSDate *lastPing;
+    if (lastPing && -lastPing.timeIntervalSinceNow < 8.0) {
+      [CDSettings.shared bumpCounter:@"one-ping-per-dm.fired"];
+      return NO;
+    }
+    lastPing = NSDate.date;
+  }
+  return [self cd_play];
 }
 @end
 
@@ -502,6 +605,26 @@ void CDFeaturesInstall(void) {
     BOOL shake = CDSwizzle(UIWindow.class, @selector(motionEnded:withEvent:),
                            @selector(cd_motionEnded:withEvent:));
     CDHookState[@"shake"] = @(shake);
+    CDSwizzle(NSURLSession.class,
+              @selector(dataTaskWithURL:completionHandler:),
+              @selector(cd_dataTaskWithURL:completionHandler:));
+    CDSwizzle(NSURLSession.class,
+              @selector(uploadTaskWithRequest:fromData:completionHandler:),
+              @selector(cd_uploadTaskWithRequest:fromData:completionHandler:));
+    CDSwizzle(NSURLSession.class, @selector(webSocketTaskWithURL:),
+              @selector(cd_webSocketTaskWithURL:));
+    CDSwizzle(NSURLSession.class, @selector(webSocketTaskWithRequest:),
+              @selector(cd_webSocketTaskWithRequest:));
+    CDSwizzle(NSURLSessionWebSocketTask.class,
+              @selector(sendMessage:completionHandler:),
+              @selector(cd_sendMessage:completionHandler:));
+    CDSwizzle(NSURLSessionWebSocketTask.class,
+              @selector(receiveMessageWithCompletionHandler:),
+              @selector(cd_receiveMessageWithCompletionHandler:));
+    BOOL audio = CDSwizzle(AVAudioPlayer.class, @selector(play),
+                           @selector(cd_play));
+    CDHookState[@"audio"] = @(audio);
+    CDModsInstall();
     CDLog([NSString stringWithFormat:@"hooks network=%d shake=%d safe=%d",
            net, shake, CDSafeMode]);
   } @catch (NSException *e) {
@@ -527,6 +650,7 @@ void CDFeaturesInstall(void) {
     CDScanApply();
     CDSettingsEntryScan();
     CDPictureInPictureScan();
+    if (!CDMenuOpen) CDModsApply();
   }];
 }
 
@@ -541,9 +665,17 @@ NSString *CDFeaturesDiagnostics(void) {
        CDSafeMode ? @"ON (hooks paused)" : @"off"];
   [out appendFormat:@"Hooks: network=%@ shake=%@\n",
        CDHookState[@"network"] ?: @"?", CDHookState[@"shake"] ?: @"?"];
-  [out appendFormat:@"Tier 1 mods: %lu implemented, %lu coming\n",
-       (unsigned long)[CDData implementedCount],
-       (unsigned long)([CDData tierOneMods].count - [CDData implementedCount])];
+  [out appendFormat:@"Tier 1 mods: %lu/%lu implemented, %lu coming\n",
+       (unsigned long)[CDData implementedCountForTier:1],
+       (unsigned long)[CDData tierOneMods].count,
+       (unsigned long)([CDData tierOneMods].count -
+                       [CDData implementedCountForTier:1])];
+  [out appendFormat:@"Tier 2 mods: %lu/%lu implemented, %lu coming\n",
+       (unsigned long)[CDData implementedCountForTier:2],
+       (unsigned long)[CDData tierTwoMods].count,
+       (unsigned long)([CDData tierTwoMods].count -
+                       [CDData implementedCountForTier:2])];
+  [out appendString:CDModsDiagnostics()];
   NSDictionary *counters = [CDSettings.shared counters];
   if (counters.count) {
     [out appendString:@"Counters:\n"];

@@ -9,6 +9,9 @@ NS_ASSUME_NONNULL_BEGIN
 // dead toggle pretending to work.
 @interface CDData : NSObject
 + (NSArray<NSDictionary *> *)tierOneMods;
++ (NSArray<NSDictionary *> *)tierTwoMods;
++ (NSArray<NSDictionary *> *)allMods;
++ (NSUInteger)implementedCountForTier:(NSInteger)tier;
 + (nullable NSDictionary *)modWithID:(NSString *)modID;
 + (NSUInteger)implementedCount;
 @end

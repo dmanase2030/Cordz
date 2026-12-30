@@ -12,7 +12,7 @@ extern NSString *const CDVersion;
 
 // Version-keyed What's New highlights: version -> [{icon,title,description}]
 + (NSDictionary<NSString *, NSArray<NSDictionary *> *> *)changelog;
-+ (NSString *)versionLabel; // "1.0.0 beta 1"
++ (NSString *)versionLabel; // "1.0.0 beta 2"
 
 // Mod toggles persist as cordz.mod.<id>; design choices as cordz.design.*.
 - (BOOL)modEnabled:(NSString *)modID;

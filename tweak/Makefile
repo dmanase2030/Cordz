@@ -5,7 +5,7 @@ KEEP_LOGOS_INTERMEDIATES := 1
 
 # version.txt at the repo root is the one version. Theos stamps PACKAGE_VERSION
 # into the .deb (control has no Version line); a pre-release hyphen becomes a
-# tilde so dpkg sorts 1.0.0~beta.1 before 1.0.0.
+# tilde so dpkg sorts 1.0.0~beta.2 before 1.0.0.
 CD_VERSION := $(or $(shell cat ../version.txt 2>/dev/null),0.0.0)
 PACKAGE_VERSION := $(subst -,~,$(CD_VERSION))
 
@@ -48,8 +48,8 @@ endif
 Cordz_FILES := $(shell find Sources -name '*.m' -o -name '*.mm' -o -name '*.x' | sort) $(PLUTO_FILES)
 Cordz_CFLAGS := -fobjc-arc -ISources $(PLUTO_CFLAGS)
 Cordz_CCFLAGS := -std=c++17
-Cordz_FRAMEWORKS := UIKit QuartzCore UniformTypeIdentifiers AVFoundation AVKit
-Cordz_LIBRARIES := z c++
+Cordz_FRAMEWORKS := UIKit QuartzCore UniformTypeIdentifiers AVFoundation AVKit MediaPlayer Security
+Cordz_LIBRARIES := z c++ sqlite3
 # Runtime swizzling instead of Substrate so the dylib has no extra
 # dependency inside the IPA.
 Cordz_LOGOS_DEFAULT_GENERATOR := internal

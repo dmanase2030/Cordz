@@ -2,6 +2,7 @@
 #import "CDAstral.h"
 #import "CDData.h"
 #import "CDFeatures.h"
+#import "CDMods.h"
 #import "CDSettings.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
@@ -263,8 +264,8 @@
     @[ @"Cordz", @"puzzlepiece.extension.fill",
        @"Safe mode, diagnostics, import plugins, about" ],
     @[ @"Plugins", @"switch.2",
-       [NSString stringWithFormat:@"%lu mods, %lu working in beta 1",
-           (unsigned long)[CDData tierOneMods].count,
+       [NSString stringWithFormat:@"%lu mods, %lu working",
+           (unsigned long)[CDData allMods].count,
            (unsigned long)[CDData implementedCount]] ],
     @[ @"Design", @"paintpalette.fill", @"Themes, icons, emoji, fonts" ],
     @[ @"Updates", @"arrow.down.circle.fill",
@@ -353,15 +354,32 @@
 
 - (void)toggleMod:(UISwitch *)sender {
   [CDSettings.shared setModEnabled:sender.on forID:sender.accessibilityIdentifier];
+  CDModsOnToggle(sender.accessibilityIdentifier, sender.on);
   CDFeaturesApply();
 }
 
 - (void)openGear:(UIButton *)sender {
   NSDictionary *mod = [CDData modWithID:sender.accessibilityIdentifier];
   NSString *modID = mod[@"id"];
+  NSString *viewer = CDModsGearText(modID);
+  if (viewer && ![modID isEqualToString:@"pin-dms"]) {
+    CDTextEditorViewController *editor = [CDTextEditorViewController new];
+    editor.title = mod[@"name"];
+    editor.hint = viewer;
+    editor.storageKey = [NSString stringWithFormat:@"cordz.viewer.%@", modID];
+    [self.navigationController pushViewController:editor animated:YES];
+    return;
+  }
   if ([modID isEqualToString:@"text-replace"] ||
       [modID isEqualToString:@"custom-commands"] ||
-      [modID isEqualToString:@"loading-quotes"]) {
+      [modID isEqualToString:@"loading-quotes"] ||
+      [modID isEqualToString:@"translate"] ||
+      [modID isEqualToString:@"favorite-emoji-first"] ||
+      [modID isEqualToString:@"pin-dms"] ||
+      [modID isEqualToString:@"expression-manager"] ||
+      [modID isEqualToString:@"custom-rpc"] ||
+      [modID isEqualToString:@"music-rich-presence"] ||
+      [modID isEqualToString:@"edit-users"]) {
     CDTextEditorViewController *editor = [CDTextEditorViewController new];
     editor.title = mod[@"name"];
     editor.hint = mod[@"gear"];
@@ -403,7 +421,10 @@
 
 - (void)buildPlugins {
   [self header:@"Plugins"
-      subtitle:@"Tier 1 mods, plus your imported astral plugins"];
+      subtitle:[NSString stringWithFormat:
+          @"%lu mods (%lu working), plus imported astral plugins",
+          (unsigned long)[CDData allMods].count,
+          (unsigned long)[CDData implementedCount]]];
   [self.stack addArrangedSubview:[self searchBar:@"Search plugins"]];
   UIButton *importButton = [UIButton buttonWithType:UIButtonTypeSystem];
   [importButton setTitle:@"Import astral plugin" forState:UIControlStateNormal];
@@ -426,15 +447,22 @@
     for (CDAstralPlugin *plugin in imported)
       [self.stack addArrangedSubview:[self astralCard:plugin]];
   }
-  [self.stack addArrangedSubview:
-      [self label:@"CORDZ MODS" size:12 weight:UIFontWeightBold alpha:0.5]];
   NSString *query = self.query.lowercaseString;
-  for (NSDictionary *mod in [CDData tierOneMods]) {
-    if (query.length &&
-        ![mod[@"name"].lowercaseString containsString:query] &&
-        ![mod[@"description"].lowercaseString containsString:query])
-      continue;
-    [self.stack addArrangedSubview:[self pluginCard:mod]];
+  for (NSInteger tier = 1; tier <= 2; tier++) {
+    NSArray *mods = tier == 1 ? [CDData tierOneMods] : [CDData tierTwoMods];
+    [self.stack addArrangedSubview:
+        [self label:[NSString stringWithFormat:@"TIER %ld MODS (%lu/%lu)",
+                        (long)tier,
+                        (unsigned long)[CDData implementedCountForTier:tier],
+                        (unsigned long)mods.count]
+               size:12 weight:UIFontWeightBold alpha:0.5]];
+    for (NSDictionary *mod in mods) {
+      if (query.length &&
+          ![mod[@"name"].lowercaseString containsString:query] &&
+          ![mod[@"description"].lowercaseString containsString:query])
+        continue;
+      [self.stack addArrangedSubview:[self pluginCard:mod]];
+    }
   }
 }
 

@@ -41,7 +41,11 @@ for path in sorted(ROOT.rglob("*")):
         continue
     if path.name in {"CHANGELOG.md", "checks.py"}:
         continue
-    for found in re.findall(r"1\.0\.0-beta\.\d+", path.read_text(errors="ignore")):
+    text = path.read_text(errors="ignore")
+    if path.name == "CDSettings.m":
+        # What's New history entries keep their own version keys.
+        text = re.sub(r'@"1\.0\.0-beta\.\d+"\s*:', "", text)
+    for found in re.findall(r"1\.0\.0-beta\.\d+", text):
         if found != version:
             errors.append(f"{path.relative_to(ROOT)}: stale version {found}")
 
@@ -72,14 +76,14 @@ for src in sources:
 
 # Settings-key audit: every catalog mod id must be wired or honestly marked.
 data = read("tweak/Sources/CDData.m")
-features = read("tweak/Sources/CDFeatures.m")
+features = read("tweak/Sources/CDFeatures.m") + read("tweak/Sources/CDMods.m") + read("tweak/Sources/CDModsUI.m")
 catalog = re.findall(r'@"id": @"([a-z0-9-]+)", @"status": @"(implemented|coming)"', data)
 if not catalog:
     errors.append("CDData.m: no catalog entries parsed")
 implemented = {mid for mid, status in catalog if status == "implemented"}
 for mid in sorted(implemented):
     if f'@"{mid}"' not in features:
-        errors.append(f"mod {mid} marked implemented but absent from CDFeatures.m")
+        errors.append(f"mod {mid} marked implemented but absent from feature sources")
 ids = [mid for mid, _ in catalog]
 if len(ids) != len(set(ids)):
     errors.append("CDData.m: duplicate mod ids")
@@ -89,11 +93,16 @@ for script in sorted((ROOT / "scripts").glob("*.sh")):
     if "tokify" in text.lower():
         errors.append(f"{script.name}: leftover Tokify branding")
 
+if "astral-compat" not in read("README.md"):
+    errors.append("README.md does not link docs/astral-compat.md")
+if not (ROOT / "docs" / "astral-compat.md").exists():
+    errors.append("docs/astral-compat.md missing (run scripts/astral_coverage.py)")
+
 if errors:
     print("\n".join(errors))
     sys.exit(1)
 coming = len(catalog) - len(implemented)
 print(
     f"Cordz {version}: checks passed "
-    f"({len(catalog)} Tier 1 mods: {len(implemented)} implemented, {coming} coming)"
+    f"({len(catalog)} mods: {len(implemented)} implemented, {coming} coming)"
 )

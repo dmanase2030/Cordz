@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.0.0-beta.2
+
+"Make it support all": every Tier 1 mod implemented, Tier 2 added, astral
+compatibility expanded. Static-checked only, not compile/device proven.
+
+- Tier 1: 55/55 implemented with defensive apply paths (hierarchy scans,
+  cache-backed data, API/gateway observation), originals restored on
+  toggle off, everything defaults OFF.
+- Tier 2: 26 catalogued, 25 implemented (MessageLogger local-only,
+  SilentTyping, CustomRPC, SpotifyControls, SpotifyShareCommands,
+  MusicRichPresence, AddAttachments, ExpressionManager, BetterSearch,
+  ShowHiddenChannels partial, NoTrack, AlwaysTrust, DisableCallIdle,
+  AlwaysAnimate, EditUsers, Decor, USRBG, FakeProfileThemes,
+  MoreQuickReactions, MessageLinkEmbeds, ImplicitRelationships,
+  MutualGroupDMs, ShowConnections, BetterFolders, ImageZoom).
+  VolumeBooster marked Coming: iOS caps app volume at the system maximum.
+- Astral compat: 228 astral.* APIs inventoried across the 100-plugin
+  corpus (docs/astral-compat.md): 176 implemented, 51 partial with named
+  limits, 1 unsupported (web.inject). 15 plugins expected to load, 83
+  partial, 2 blocked at import (fake Nitro / adblock). Discord API calls
+  clone Discord's own in-memory request template; tokens are never read,
+  stored, or logged. Gateway events flow when the socket is capturable.
+- Plugins page now shows Tier 1 and Tier 2 sections with working counts;
+  gear viewers for MessageLogger, ServerInfo, hidden channels,
+  relationships and more.
+- No fake Nitro, ad blocking, premium spoofing, or store screen. Cordz
+  remains clean-built, not an astral fork.
+
 ## 1.0.0-beta.1
 
 First Cordz beta, clean-built from Dieu's approved mockup.
