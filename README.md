@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/logo.svg" alt="Cordz logo" width="160"></p>
+
 # Cordz
 
 Make Discord yours. A clean-built iOS mod menu for Discord, by Dieu.

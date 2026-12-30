@@ -1,3 +1,5 @@
+<p align="center"><img src="../assets/logo.svg" alt="Cordz logo" width="96"></p>
+
 # Cordz plugins
 
 Every Cordz mod, catalogued. 81 mods total: Tier 1 55, Tier 2 26; 80 implemented, 1 coming. Catalog version 1.0.0-beta.2, matching the tweak.
