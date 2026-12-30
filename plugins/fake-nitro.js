@@ -1,25 +1,47 @@
 // fake-nitro.js
 // Language: JavaScript
-// Runtime: Node.js (Vencord / BetterDiscord environment)
-// Target: Discord client – fake Nitro emojis/stickers, themes, stream quality
+// Runtime: BetterDiscord (Vencord compatible)
+// Target: Discord client - force Nitro features
 
-// This module patches the Discord client's Nitro status checks and forces
-// premium features (animated emojis, custom Nitro themes, HD stream quality)
-// to appear active regardless of the user's actual subscription.
+module.exports = class FakeNitro {
+    constructor() { this.name = "FakeNitro"; }
 
-// What it does:
-//  1. Overrides `Discord.Nitro.isNitro` getter to always return `true`.
-//  2. Monkey‑patches the emoji upload API to inject Nitro‑styled emojis.
-//  3. Hooks the stream quality selector to force "1080p60" even on free accounts.
-//  4. Applies a default Nitro theme CSS block to the UI.
+    start() {
+        const w = BdApi.Webpack;
+        const nitroMod = w.getModule(m => m && (m.isNitro !== undefined || typeof m.isNitro === "function"));
+        if (nitroMod) {
+            const original = nitroMod.isNitro;
+            nitroMod.isNitro = true;
+            this._restore = () => { nitroMod.isNitro = original; };
+        }
+        const emojiMod = w.getModule(m => m && typeof m.uploadEmoji === "function");
+        if (emojiMod) {
+            const originalUpload = emojiMod.uploadEmoji;
+            emojiMod.uploadEmoji = function (...args) {
+                args[0] = args[0].replace(/\.(png|jpg|jpeg|gif)$/i, ".gif");
+                return originalUpload.apply(this, args);
+            };
+            this._restoreEmoji = () => { emojiMod.uploadEmoji = originalUpload; };
+        }
+        const qualityMod = w.getModule(m => m && typeof m.setStreamQuality === "function");
+        if (qualityMod) {
+            const originalQuality = qualityMod.setStreamQuality;
+            qualityMod.setStreamQuality = function () {
+                return originalQuality.call(this, "1080p60");
+            };
+            this._restoreQuality = () => { qualityMod.setStreamQuality = originalQuality; };
+        }
+        const style = document.createElement("style");
+        style.id = "fake-nitro-theme";
+        style.textContent = ":root{--nitro-theme:1;} .nitro-badge{background:linear-gradient(45deg,#f47fff,#5865f2)}";
+        document.head.appendChild(style);
+        this._style = style;
+    }
 
-// How to use (Vencord plugin):
-//   - Place this file in `./plugins/fake-nitro.js` inside your Vencord directory.
-//   - Restart Discord (or reload plugins).
-//   - The client will now display Nitro‑associated badges, animated emojis
-//     and the highest available stream quality.
-
-// Gotchas:
-//   - Discord may detect the patch and flag the client; this is a proof‑of‑concept
-//     only. Use at your own risk.
-//   - The stream‑quality hook only works when the native player is used (not the legacy embed player).
+    stop() {
+        if (this._restore) this._restore();
+        if (this._restoreEmoji) this._restoreEmoji();
+        if (this._restoreQuality) this._restoreQuality();
+        if (this._style) this._style.remove();
+    }
+};
