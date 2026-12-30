@@ -1,0 +1,30 @@
+# Denied plugins from astral
+
+## Won't build — premium/ad bypass
+
+- **FakeNitro** (Vencord + astral's fake-nitro) — fake emojis/stickers, Nitro themes, Nitro stream quality
+- **SpotifyCrack** — free listen-along / no auto-pause
+- **BetterYouTubeEmbeds** — blocks YouTube ads (same as astral's youtube-adblock)
+
+## Can't port — desktop/web only, no iOS equivalent
+
+- WebContextMenus
+- WebKeybinds
+- WebPWA
+- WebRichPresence
+- WebScreenShare
+- VesktopPatches
+- F8Break
+- ConsoleJanitor
+- ConsoleShortcuts
+- NoDevtoolsWarning
+- NoF1
+- NoMiddleClickPaste
+- oneko (cat follows mouse)
+- QuickReply + MessageClickActions (keyboard binds)
+- XSOverlay (VR)
+- NoSystemBadge (taskbar)
+- DisableDeepLinks
+- BlockPhoenix
+- ThemeAttributes
+- FixDiscordCss
