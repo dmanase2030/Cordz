@@ -1,0 +1,12 @@
+id = "larp"
+name = "Larpcord Larp"
+description = "Larpcord larp plugin (placeholder)"
+version = "0.1.0"
+min_api_version = "1.0.0"
+permissions = []
+network_hosts = []
+authors = ["AquAxs"]
+
+[[authors]]
+name = "AquAxs"
+id = "aquaxs1"
